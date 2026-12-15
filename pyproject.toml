@@ -7,11 +7,16 @@ authors = [
     { name = "Hamza Hajjaji", email = "hajjvero@gmail.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "alembic>=1.20.1",
+    "fastapi[standard]>=0.168.1",
+    "psycopg[binary]>=3.3.10",
+    "pydantic-settings>=2.16.4",
+    "sqlalchemy>=2.1.10",
+]
 
-[project.scripts]
-pythonproject = "pythonproject:main"
-
-[build-system]
-requires = ["uv_build>=0.13.5,<0.14.0"]
-build-backend = "uv_build"
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+]
