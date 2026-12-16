@@ -556,3 +556,5 @@ L'objectif est de démontrer le fonctionnement de l'application, la cohérence d
 **Projet :** Digital Banking Management System (DBMS)  
 **Entreprise cliente :** FinBank Solutions  
 **Période :** du 14/12/2026 au 18/12/2026
+
+docker compose exec api uv run python -m app.core.seeder.run

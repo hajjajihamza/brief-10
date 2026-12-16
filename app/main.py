@@ -1,35 +1,15 @@
-from fastapi import FastAPI, Depends, HTTPException
-from sqlalchemy.orm import Session
-from sqlalchemy import text
-from sqlalchemy.exc import SQLAlchemyError
+from fastapi import FastAPI
 
-from app.core.database import get_db
-
+from app.modules.roles.router import router as role_router
 
 app = FastAPI(
     title="Digital Banking Management System",
-    description="REST API for digital banking management",
+    description="Banking Management REST API",
     version="1.0.0"
 )
 
+app.include_router(role_router)
 
 @app.get("/")
 def root():
     return {"message": "Digital Banking API is running"}
-
-
-@app.get("/health/db")
-def check_database(db: Session = Depends(get_db)):
-    try:
-        db.execute(text("SELECT 1"))
-
-        return {
-            "status": "healthy",
-            "database": "connected"
-        }
-
-    except SQLAlchemyError:
-        raise HTTPException(
-            status_code=503,
-            detail="Database connection failed"
-        )
