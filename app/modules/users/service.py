@@ -11,12 +11,12 @@ from app.modules.users.mapper import UserMapper
 from app.modules.users.exceptions import (
     UserNotFoundException,
     UserAlreadyExistsException,
-    RoleNotFoundException,
 )
 
 from app.modules.roles.repository import RoleRepository
 from app.core.schema.pagination_schema import PaginationResponse
 from app.modules.users.enums import UserStatus
+from app.modules.roles.exceptions import RoleNotFoundException
 
 
 class UserService:

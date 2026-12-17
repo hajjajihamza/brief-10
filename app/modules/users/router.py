@@ -90,7 +90,7 @@ def create(
     return service.create(data)
 
 
-@router.put(
+@router.patch(
     "/{user_id}",
     response_model=UserResponse
 )

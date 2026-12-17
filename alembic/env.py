@@ -10,6 +10,7 @@ from app.core.database import Base
 # Import models so SQLAlchemy registers their tables
 from app.modules.roles.models import Role
 from app.modules.users.models import User
+from app.modules.comptes.models import Compte
 
 config = context.config
 
