@@ -39,7 +39,7 @@ class CompteService:
 
         for _ in range(10):
 
-            number = f"MA{secrets.randbelow(10**14):014d}"
+            number = f"REF{secrets.randbelow(10**14):014d}"
 
             existing = self.compte_repository.find_one_by(
                 numero_compte=number

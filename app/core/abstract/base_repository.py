@@ -3,8 +3,9 @@ from typing import Generic, TypeVar, Any
 
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session
+from app.core.database import Base
 
-T = TypeVar("T")
+T = TypeVar("T", bound=Base)
 
 class BaseRepository(Generic[T], ABC):
     def __init__(self, db: Session):
@@ -13,7 +14,6 @@ class BaseRepository(Generic[T], ABC):
     @property
     @abstractmethod
     def model(self) -> type[T]:
-        """Return the SQLAlchemy model."""
         pass
 
     def find_all(

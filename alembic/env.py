@@ -11,6 +11,7 @@ from app.core.database import Base
 from app.modules.roles.models import Role
 from app.modules.users.models import User
 from app.modules.comptes.models import Compte
+from app.modules.transactions.models import Transaction, Depot, Retrait, Virement
 
 config = context.config
 
