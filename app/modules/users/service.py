@@ -17,6 +17,10 @@ from app.modules.roles.repository import RoleRepository
 from app.core.schema.pagination_schema import PaginationResponse
 from app.modules.users.enums import UserStatus
 from app.modules.roles.exceptions import RoleNotFoundException
+from app.core.security import hash_password, verify_password, create_access_token
+from app.modules.users.exceptions import InvalidCredentialsException, UserBlockedException
+from app.core.exceptions import InvalidTokenException
+from app.core.security import create_refresh_token, decode_token
 
 
 class UserService:
@@ -93,6 +97,7 @@ class UserService:
                 nom=data.nom,
                 prenom=data.prenom,
                 email=str(data.email),
+                hashed_password=hash_password(data.password),
                 id_role=data.id_role,
             )
 
@@ -158,3 +163,23 @@ class UserService:
         except Exception:
             self.db.rollback()
             raise
+
+    def login(self, email: str, password: str) -> dict:
+        user = self.user_repository.find_one_by(email = email)
+        if not user or not verify_password(password, user.hashed_password):
+            raise InvalidCredentialsException()  # 401
+        if user.statut == "BLOQUE":
+            raise UserBlockedException()  # 403
+        return {
+            "access_token": create_access_token(user.id, user.role.nom),
+            "refresh_token": create_refresh_token(user.id, user.role.nom)
+        }
+
+    def refresh(self, refresh_token: str) -> dict:
+        payload = decode_token(refresh_token, "refresh")
+        user = self.user_repository.find(int(payload["sub"]))
+        if not user:
+            raise InvalidTokenException()
+        if user.statut == "BLOQUE":
+            raise UserBlockedException()
+        return {"access_token": create_access_token(user.id, user.role.nom)}

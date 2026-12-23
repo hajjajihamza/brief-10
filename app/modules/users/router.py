@@ -13,6 +13,10 @@ from app.modules.users.schemas import (
     UserResponse,
 )
 from app.modules.users.enums import UserStatus
+from app.modules.users.dependencies import get_current_user
+from app.modules.users.mapper import UserMapper
+from app.modules.users.schemas import TokenResponse, LoginRequest
+from app.modules.users.schemas import RefreshRequest, AccessTokenResponse
 
 # ==============================
 #          Router
@@ -21,6 +25,8 @@ router = APIRouter(
     prefix="/users",
     tags=["Users"]
 )
+
+auth_router = APIRouter(prefix="/auth", tags=["Auth"])
 
 
 # ==============================
@@ -113,3 +119,15 @@ def delete(
 ) -> None:
 
     service.delete(user_id)
+
+@auth_router.post("/login", response_model=TokenResponse)
+def login(data: LoginRequest, service=Depends(get_user_service)):
+    return service.login(data.email, data.password)
+
+@auth_router.post("/refresh", response_model=AccessTokenResponse)
+def refresh(data: RefreshRequest, service=Depends(get_user_service)):
+    return service.refresh(data.refresh_token)
+
+@auth_router.get("/me", response_model=UserResponse)
+def me(user=Depends(get_current_user)):
+    return UserMapper.to_response(user)

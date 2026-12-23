@@ -4,6 +4,7 @@ from app.modules.users.models import User
 from app.modules.users.enums import UserStatus
 from app.modules.roles.models import Role
 from app.modules.roles.enums import RoleName
+from app.core.security import hash_password
 
 
 def seed_users(db: Session):
@@ -27,6 +28,7 @@ def seed_users(db: Session):
             nom="Admin",
             prenom="System",
             email="admin@banking.com",
+            hashed_password=hash_password("password"),
             statut=UserStatus.ACTIF,
             id_role=admin_role.id
         ),
@@ -34,6 +36,7 @@ def seed_users(db: Session):
             nom="Gestionnaire",
             prenom="Ahmed",
             email="ahmed@banking.com",
+            hashed_password=hash_password("password"),
             statut=UserStatus.ACTIF,
             id_role=gestionnaire_role.id
         ),
@@ -41,6 +44,7 @@ def seed_users(db: Session):
             nom="Client",
             prenom="Mohamed",
             email="mohamed@banking.com",
+            hashed_password=hash_password("password"),
             statut=UserStatus.ACTIF,
             id_role=client_role.id
         )
