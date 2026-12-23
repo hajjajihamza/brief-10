@@ -13,14 +13,16 @@ from app.modules.comptes.schemas import (
     CompteResponse
 )
 from app.modules.comptes.enums import AccountType, AccountStatus
-
+from app.modules.roles.enums import RoleName
+from app.modules.users.dependencies import require_role
 
 # ==============================
 #          Router
 # ==============================
 router = APIRouter(
     prefix="/comptes",
-    tags=["Comptes"]
+    tags=["Comptes"],
+    dependencies=[Depends(require_role(RoleName.GESTIONNAIRE))]
 )
 
 

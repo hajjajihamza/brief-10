@@ -6,14 +6,16 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.modules.affectations.schemas import AffectationCreate, AffectationResponse
 from app.modules.affectations.service import AffectationService
-
+from app.modules.roles.enums import RoleName
+from app.modules.users.dependencies import require_role
 
 # ==============================
 #          Router
 # ==============================
 router = APIRouter(
     prefix="/affectations",
-    tags=["Affectations"]
+    tags=["Affectations"],
+    dependencies=[Depends(require_role(RoleName.ADMIN))]
 )
 
 # ==============================

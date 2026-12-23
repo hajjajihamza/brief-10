@@ -7,13 +7,16 @@ from app.core.database import get_db
 from app.modules.roles.service import RoleService
 from app.modules.roles.schemas import RoleResponse
 from app.core.schema.pagination_schema import PaginationResponse
+from app.modules.roles.enums import RoleName
+from app.modules.users.dependencies import require_role
 
 # ==============================
 #          Router
 # ==============================
 router = APIRouter(
     prefix="/roles",
-    tags=["Roles"]
+    tags=["Roles"],
+    dependencies=[Depends(require_role(RoleName.ADMIN))]
 )
 
 # ==============================

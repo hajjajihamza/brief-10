@@ -13,13 +13,16 @@ from app.modules.transactions.schemas import (
     VirementCreate,
 )
 from app.modules.transactions.service import TransactionService
+from app.modules.roles.enums import RoleName
+from app.modules.users.dependencies import require_role
 
 # ==============================
 #          Router
 # ==============================
 router = APIRouter(
     prefix="/transactions",
-    tags=["Transactions"]
+    tags=["Transactions"],
+    dependencies=[Depends(require_role(RoleName.CLIENT))]
 )
 
 

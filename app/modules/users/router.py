@@ -17,6 +17,8 @@ from app.modules.users.dependencies import get_current_user
 from app.modules.users.mapper import UserMapper
 from app.modules.users.schemas import TokenResponse, LoginRequest
 from app.modules.users.schemas import RefreshRequest, AccessTokenResponse
+from app.modules.roles.enums import RoleName
+from app.modules.users.dependencies import require_role
 
 # ==============================
 #          Router
@@ -43,7 +45,8 @@ def get_user_service(
 # ==============================
 @router.get(
     "/",
-    response_model=PaginationResponse[UserResponse]
+    response_model=PaginationResponse[UserResponse],
+    dependencies=[Depends(require_role(RoleName.ADMIN))]
 )
 def all(
     service: Annotated[UserService, Depends(get_user_service)],
@@ -73,11 +76,12 @@ def all(
 
 @router.get(
     "/{user_id}",
-    response_model=UserResponse
+    response_model=UserResponse,
+    dependencies=[Depends(require_role(RoleName.AUTH))]
 )
 def show(
-    user_id: int,
-    service: Annotated[UserService, Depends(get_user_service)]
+    service: Annotated[UserService, Depends(get_user_service)],
+    user_id: int
 ) -> UserResponse:
 
     return service.find(user_id)
@@ -86,7 +90,8 @@ def show(
 @router.post(
     "/",
     response_model=UserResponse,
-    status_code=status.HTTP_201_CREATED
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_role(RoleName.ADMIN))]
 )
 def create(
     data: UserCreate,
@@ -98,7 +103,8 @@ def create(
 
 @router.patch(
     "/{user_id}",
-    response_model=UserResponse
+    response_model=UserResponse,
+    dependencies=[Depends(require_role(RoleName.ADMIN))]
 )
 def update(
     user_id: int,
@@ -111,7 +117,8 @@ def update(
 
 @router.delete(
     "/{user_id}",
-    status_code=status.HTTP_204_NO_CONTENT
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(require_role(RoleName.ADMIN))]
 )
 def delete(
     user_id: int,
@@ -128,6 +135,6 @@ def login(data: LoginRequest, service=Depends(get_user_service)):
 def refresh(data: RefreshRequest, service=Depends(get_user_service)):
     return service.refresh(data.refresh_token)
 
-@auth_router.get("/me", response_model=UserResponse)
+@auth_router.get("/me", response_model=UserResponse, dependencies=[Depends(require_role(RoleName.AUTH))])
 def me(user=Depends(get_current_user)):
     return UserMapper.to_response(user)
